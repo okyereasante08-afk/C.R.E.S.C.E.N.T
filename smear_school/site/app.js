@@ -389,10 +389,11 @@ function quiz(id) { // answers are saved as quiz["idea_0"] and so on. A lesson f
   const p = el('p'); if (S.done[id]) { const go = el('a', nx ? 'Next: ' + nx[1] : 'Back to all lessons', 'btn'); go.href = '#' + (nx ? nx[0] : 'home'); p.append(go); } else p.textContent = 'Get all three right to finish the lesson.'; box.append(p);
 }
 /* The lesson slider: a glass slide with one cell per page and a lens that magnifies the cell under it.
-   Drag the lens, tap a cell, or use the arrow keys. Position 0 is the home page. */
+   Drag the lens, tap a cell, or use the arrow keys. Position 0 is the home page.
+   The house icon is from Lucide (lucide.dev, ISC licence, copyright Lucide Icons and Contributors). */
 const STOPS = [['home', 'All lessons'], ...L.map(([id, name], i) => [id, `${i + 1}. ${name}`])], calm = matchMedia('(prefers-reduced-motion:reduce)');
 let lensAt = 0, lensTo = 0, lensV = 0, lensRun = 0, drag = null;
-$('nav').innerHTML = STOPS.map(([id], i) => `<a href="#${id}" draggable="false"><span>${i || '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="currentColor"/></svg>'}</span></a>`).join('') + '<i id="lens"></i>';
+$('nav').innerHTML = STOPS.map(([id], i) => `<a href="#${id}" draggable="false"><span>${i || '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'}</span></a>`).join('') + '<i id="lens"></i>';
 const stops = [...$('nav').querySelectorAll('a')], nearest = x => clamp(Math.round(x), 0, STOPS.length - 1);
 function lensDraw() {
   $('lens').style.left = (lensAt + .5) / STOPS.length * 100 + '%';
