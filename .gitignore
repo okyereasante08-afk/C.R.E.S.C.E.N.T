@@ -6,3 +6,5 @@ runs/
 __pycache__/
 .venv/
 .pytest_cache/
+smear_school/site/img/
+smear_school/site/*.json

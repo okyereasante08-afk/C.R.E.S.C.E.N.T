@@ -23,6 +23,12 @@ where the program is wrong, and add a `keep` column (1 or 0) to leave images out
 
 No model has been trained yet, so there are no accuracy figures.
 
+## Smear school: learn by building it
+
+[Smear school](smear_school/README.md) is an interactive course, built for this project, that teaches
+model training on the same images. A person uses it to judge the duplicates and boxed images, and
+its export feeds `crescent.train`.
+
 ## Known limits of the data
 
 - No patient IDs. Grouping repeated views reduces leakage between training and testing, but two
