@@ -1,0 +1,63 @@
+# Puts Smear school on GitHub Pages. The blood smear photos are fetched from Kaggle and prepared here,
+# so they appear on the website without being stored in this repository.
+name: Smear school website
+
+on:
+  push:
+    branches: [claude/project-thread-22anji]
+    paths: [smear_school/**, crescent/**, requirements.txt, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  DATASET: https://www.kaggle.com/api/v1/datasets/download/florencetushabe/sickle-cell-disease-dataset?datasetVersionNumber=13
+  DATASET_SHA256: 60741ca646c0c0f0945038ea1a199fcadaa7e43091905099b170066d758fe46c
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - name: Reuse the prepared photos if nothing that makes them has changed
+        id: photos
+        uses: actions/cache@v6
+        with:
+          path: |
+            smear_school/site/img
+            smear_school/site/images.json
+            smear_school/site/pairs.json
+          key: photos-${{ hashFiles('smear_school/build.py', 'crescent/*.py', 'requirements.txt', '.github/workflows/pages.yml') }}
+      - uses: actions/setup-python@v7
+        if: steps.photos.outputs.cache-hit != 'true'
+        with:
+          python-version: '3.12'
+      - name: Download the dataset and prepare the photos
+        if: steps.photos.outputs.cache-hit != 'true'
+        run: |
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/data.zip" "$DATASET"
+          echo "$DATASET_SHA256  $RUNNER_TEMP/data.zip" | sha256sum -c
+          mkdir -p data
+          unzip -q "$RUNNER_TEMP/data.zip" -d data/uganda
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q -r requirements.txt
+          python -m crescent.data data/uganda
+          python -m crescent.dedupe
+          python -m smear_school.build data/uganda
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: smear_school/site
+      - id: deploy
+        uses: actions/deploy-pages@v5

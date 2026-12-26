@@ -316,7 +316,7 @@ const LESSONS = {
     "h": "Hunt for black rectangles",
     "do": "Look carefully at all 12 real photos, especially near the edges and corners. Tap a photo only if you see a black rectangle drawn on it. Tap it again if you change your mind.",
     "notice": "Photos you tap are marked as boxed. Some of these 12 were flagged as suspicious by a computer program and mixed with ordinary photos, so you are double-checking the program’s work.",
-    "meaning": "These are real decisions that actually change the training data for the project. (Do not worry about guessing how many are boxed, just trust your own eye.)"
+    "meaning": "These are real decisions: they change which photos your own model trains on in Lesson 7. (Do not worry about guessing how many are boxed, just trust your own eye.)"
    },
    {
     "h": "Check your answers",
@@ -663,7 +663,7 @@ const LESSONS = {
    "Check questions (3 minutes)",
    "Glossary of every new word from Lessons 1 to 9 (3 minutes)"
   ],
-  "intro": ["Imagine you hired a general photographer to take pictures of birds. In Lesson 7, you kept their camera lens locked and only taught them how to sort the final prints into two piles. Now, imagine letting them adjust the focus, zoom, and colour filters inside the camera itself so it is built specifically for spotting tiny feathers.", "That is the leap from your browser to the real project. Everything you cleaned in Lessons 4 and 5 now feeds into a full training run outside the browser. You already know almost every idea inside the program that runs it."],
+  "intro": ["Imagine you hired a general photographer to take pictures of birds. In Lesson 7, you kept their camera lens locked and only taught them how to sort the final prints into two piles. Now, imagine letting them adjust the focus, zoom, and colour filters inside the camera itself so it is built specifically for spotting tiny feathers.", "That is the leap from your browser to the real project. Everything you cleaned in Lessons 4 and 5 now can feed into a full training run outside the browser. You already know almost every idea inside the program that runs it."],
   "words": [
    ["Code", "A written recipe for a computer, using exact step-by-step instructions instead of everyday sentences. It is the text file that tells the computer which photos to load, how to train, and how to test.", "On the screen, you can read seven short pieces of Python code from crescent/train.py in the “Read the training code” panel, each paired with a plain English sentence."],
    ["Fine-tuning", "Taking a chef who already knows general cooking and letting them relearn every single spice habit specifically for one regional dish. In Lesson 7, you trained only the last layer (1,280 weights); fine-tuning lets the model adjust all of MobileNetV2’s roughly 2.2 million weights so even the earlier picture-reading layers adapt to blood cells.", "On the screen, this happens in the full run described in the “Start the run” panel."],
@@ -708,7 +708,7 @@ const LESSONS = {
     "h": "Review your cleaned photo list",
     "do": "Read how many photos you kept, after your box choices (Lesson 4) and duplicate choices (Lesson 5).",
     "notice": "You can press Copy CSV to take a copy of the list (a CSV is a simple table file). Your decisions save by themselves, so you do not have to.",
-    "meaning": "Your own eye decided which photos this research project will train on."
+    "meaning": "Your own eye decided which photos the full run would train on."
    },
    {
     "h": "Make a prediction and start the run",
