@@ -9,8 +9,8 @@ function shuffle(l, r) { l = [...l]; for (let i = l.length - 1; i > 0; i--) { co
 
 /* ---------- lessons ---------- */
 const L = [
-  ['idea', 'What a model is', 'Move three sliders and become a classifier yourself.', 'violet w4'],
-  ['learn', 'How it learns', 'Watch gradient descent find the answer, or overshoot it.', 'eosin w4'],
+  ['idea', 'What a model is', 'Move three sliders and make a computer’s decision yourself.', 'violet w4'],
+  ['learn', 'How it learns', 'Watch a computer fix its own mistakes, one small step at a time.', 'eosin w4'],
   ['eye', 'Train your own eye', 'Can you spot sickled cells in 24 photos?', 'glass w4'],
   ['boxes', 'Remove boxed images', 'Find the photos with the answer drawn on them.', 'lilac w5'],
   ['twins', 'Find the duplicates', 'Lay two photos over each other and decide.', 'violet w7'],
@@ -18,16 +18,6 @@ const L = [
   ['train', 'Train the real model', 'Pick the settings, press Train, and beat your last run.', 'eosin w8'],
   ['test', 'Test it honestly', 'Open the sealed test and study every mistake.', 'lilac w7'],
   ['real', 'The full training run', 'Take your cleaned photos to the project’s own code.', 'violet w5']];
-const Q = {
-  idea: ['In machine learning, who chooses the values of the weights?', ['The programmer types them in', 'The training process finds them from examples', 'They stay random'], 1, 'The programmer chooses the shape of the model and the examples. Training finds the weights.'],
-  learn: ['Your loss jumps up and down and never settles. What should you try first?', ['A smaller learning rate', 'More photos', 'A bigger learning rate'], 0, 'The steps are overshooting the low point. Smaller steps let it settle.'],
-  eye: ['Some photos were given the wrong label. What will the model do?', ['Notice and fix them', 'Learn from them as if they were right', 'Refuse to train'], 1, 'A model has no other source of truth. It treats every label as correct.'],
-  boxes: ['A model trained on boxed images scores 99%. Then it sees a new photo with no boxes. What is likely?', ['It still scores 99%', 'It does much worse', 'It draws the boxes itself'], 1, 'It learned to find rectangles, and new photos have none.'],
-  twins: ['Why are duplicates a problem?', ['They make training slower', 'They can put the same picture in training and in the test', 'The computer cannot open them'], 1, 'The model can then score well by recognising a picture it has already seen.'],
-  split: ['Which photos should you use to choose the learning rate?', ['Training', 'Validation', 'Test'], 1, 'Validation is for choosing settings. The test stays sealed, so its score is a fair surprise.'],
-  train: ['Training loss keeps falling but validation loss is rising. What is happening?', ['Underfitting', 'Overfitting', 'The model is finished and perfect'], 1, 'It is memorising the training photos. Stop earlier, add weight decay, or get more data.'],
-  test: ['You lower the threshold from 50% to 20%. What happens to missed sickled photos?', ['There are fewer or the same', 'There are more', 'Nothing changes'], 0, 'The model says “sickled” more readily, so it misses fewer, but it raises more false alarms.'],
-  real: ['What does fine-tuning do that your browser training did not?', ['It uses more test photos', 'It also adjusts the layers that read the picture', 'It removes the need for labels'], 1, 'You trained the last layer. Fine-tuning lets every layer adapt to blood cells.']};
 
 /* ---------- saved state ---------- */
 const KEY = 'smear-school-1';
@@ -181,6 +171,7 @@ function drawToy(cv, w) {
 const toyAcc = w => toy.filter(([x, y, t]) => (w[0] * x + w[1] * y + w[2] > 0) == t).length;
 function idea() {
   drawToy($('c1'), S.toy); ['w1', 'w2', 'wb'].forEach((k, i) => { $(k).value = S.toy[i]; $(k + 'o').textContent = S.toy[i].toFixed(1); });
+  $('toyRule').textContent = `score = (${S.toy[0].toFixed(1)} × stretch) + (${S.toy[1].toFixed(1)} × crowding) + ${S.toy[2].toFixed(1)}`.replaceAll('-', '−');
   const n = toyAcc(S.toy); $('toyAcc').textContent = `${n} of 60`; $('toyMsg').textContent = n >= 56 ? 'Excellent. A few dots sit on the wrong side of any straight line, so do not chase perfection.' : n > 45 ? 'Correct so far. Getting close.' : 'Correct so far. Which measurement separates the colours best? Give that one a big positive weight.';
 }
 ['w1', 'w2', 'wb'].forEach((k, i) => $(k).oninput = e => { S.toy[i] = +e.target.value; save(); idea(); });
@@ -348,9 +339,7 @@ const CODE = [
   ['loss.backward()\nopt.step()', 'Gradient descent from lesson 2: find the downhill direction for every weight, then take a step.'],
   ['auc = roc_auc_score(y[val], predict(model, images, val, size))', 'Check the validation photos after each epoch and keep the best weights.'],
   ['p = predict(model, images, test, a.size)', 'Open the sealed test, once, at the end.']];
-const GLOSS = [['Weight', 'A number inside the model that training adjusts.'], ['Label', 'The answer attached to an example.'], ['Loss', 'One number for how wrong the model is.'], ['Learning rate', 'How far each weight moves per step.'], ['Epoch', 'One full pass over the training photos.'], ['Batch', 'The few photos used for a single step, 16 here.'], ['Overfitting', 'Memorising the training photos and doing worse on new ones.'], ['Data leakage', 'Information from the test, or the answer itself, slipping into training.'], ['AUC', 'How often a sickled photo scores above a normal one.'], ['Sensitivity', 'The share of sickled photos caught.'], ['Specificity', 'The share of normal photos cleared.'], ['Fold', 'One round of cross-validation, with its own test photos.']];
 $('code').innerHTML = CODE.map(([c, t]) => `<div class="cl"><code>${c}</code><p>${t}</p></div>`).join('');
-$('gloss').innerHTML = GLOSS.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
 function csv() { const { g, by, keep } = clean(), ids = {}; let n = 0; return 'file,label,original,suggested_group,group_size,suspected_box,label_conflict,keep\n' + D.map((d, i) => { const m = by[g[i]], id = ids[g[i]] ??= n++; return [`images/${d.f}.jpg`, d.y, d.o, id, m.length, S.box[d.f] ? 1 : 0, new Set(m.map(k => D[k].y)).size > 1 ? 1 : 0, keep[i]].join(); }).join('\n') + '\n'; }
 function real() {
   const st = pairState(), left = order.slice(0, must).filter(p => !st(p)).length, k = clean().rows.length; $('rKeep').textContent = `${k} of 569`;
@@ -364,10 +353,40 @@ if (!window.claude) { $('rSave').hidden = false; $('rSave').onclick = () => { co
 window.claude?.use?.('downloads').then(d => { if (!d) return; $('rSave').hidden = false; $('rSave').onclick = async () => { try { await d.save({ filename: 'reviewed_images.csv', data: csv() }); $('rMsg').textContent = 'Downloaded.'; } catch { $('rMsg').textContent = 'The download did not happen. Your decisions are still saved.'; } }; }).catch(() => { });
 
 /* ---------- quiz, home, navigation ---------- */
-function quiz(id) {
-  const box = document.querySelector(`[data-q=${id}]`), [q, o, ok, why] = Q[id], a = S.quiz[id], n = L.findIndex(l => l[0] === id), nx = L[n + 1];
-  box.innerHTML = `<h2>${q}</h2><div class="opts">${o.map((t, i) => `<button data-i="${i}" class="${a === i ? (i === ok ? 'ok' : 'no') : ''}">${t}</button>`).join('')}</div>` + (a === undefined ? '<p>Answer this to finish the lesson.</p>' : a === ok ? `<p><b>Right.</b> ${why}</p><p><a class="btn" href="#${nx ? nx[0] : 'home'}">${nx ? 'Next: ' + nx[1] : 'Back to all lessons'}</a></p>` : '<p><b>Not quite.</b> Have another go.</p>');
-  box.querySelectorAll('button').forEach(b => b.onclick = () => { S.quiz[id] = +b.dataset.i; if (+b.dataset.i === ok) S.done[id] = 1; save(); quiz(id); navs(id); });
+const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+function example(list) { // p = paragraph, u = bullet, o = inner bullet, n = numbered step
+  const out = []; let box = null, kind = '';
+  for (const [k, t] of list) { if (k === 'p') { out.push(el('p', t)); box = null; } else { if (!box || kind !== k) out.push(box = el(k === 'n' ? 'ol' : 'ul', '', k === 'o' ? 'inner' : '')); box.append(el('li', t)); } kind = k; }
+  return out;
+}
+function teach(id) { // the teaching tiles from lessons.js, placed before the activity
+  const d = LESSONS[id], main = $(id), tile = (cls, head) => { const t = el('section', '', 't teach ' + cls); t.append(el('h2', head)); return t; };
+  main.querySelector('h1').after(...d.intro.map(t => el('p', t, 'lead')));
+  const goal = tile('glass w5', 'Your goal'), plan = el('details'), steps = el('ol'); plan.open = innerWidth > 900; steps.append(...d.plan.map(t => el('li', t)));
+  plan.append(el('summary', `Lesson plan, about ${d.min} minutes`), steps); goal.append(el('p', d.goal, 'goal'), plan);
+  const words = tile('violet w7', 'New words'), chips = el('div', '', 'chips'), deck = el('div', '', 'deck'), next = el('button', 'Next word', 'btn oil');
+  const pick = n => { [...chips.children].forEach((c, i) => c.setAttribute('aria-pressed', i === n)); [...deck.children].forEach((c, i) => c.classList.toggle('on', i === n)); next.disabled = n === d.words.length - 1; next.onclick = () => pick(n + 1); };
+  d.words.forEach(([w, meaning, place], i) => { const c = el('button', w), k = el('div'); c.onclick = () => pick(i); k.append(el('h3', w), el('p', meaning), ...(place ? [el('p', place, 'place')] : [])); chips.append(c); deck.append(k); });
+  const row = el('p', '', 'row'); row.append(next); deck.setAttribute('aria-live', 'polite'); words.append(el('p', 'Read these first. Tap a word to see what it means.'), chips, deck, ...(d.note ? [el('p', d.note)] : []), row); pick(0);
+  const ex = tile('white w7', 'Worked example'); ex.append(...example(d.example));
+  const todo = tile('lilac w5 todo', 'What to do'), list = el('ol');
+  d.todo.forEach(s => { const li = el('li'), more = el('details'); li.append(el('b', s.h), el('p', s.do)); if (s.steps) { const u = el('ul'); u.append(...s.steps.map(t => el('li', t))); li.append(u); } more.append(el('summary', 'What you should notice'), el('p', s.notice), el('p', s.meaning)); li.append(more); list.append(li); });
+  todo.append(list);
+  main.querySelector('.bento').prepend(goal, words, ex, todo);
+  const recap = tile('glass w12', 'In short'); recap.append(el('p', d.recap)); main.querySelector('.quiz').after(recap);
+}
+for (const [id] of L) teach(id);
+$('gloss').append(...L.map(([id, name], i) => { const g = el('details'), dl = el('dl'); g.append(el('summary', `${i + 1}. ${name}`), dl); for (const [w, m] of LESSONS[id].words) { const x = el('div'); x.append(el('dt', w), el('dd', m)); dl.append(x); } return g; }));
+function quiz(id) { // answers are saved as quiz["idea_0"] and so on. A lesson finished under the old single question stays finished.
+  const box = document.querySelector(`[data-q=${id}]`), qs = LESSONS[id].qs, n = L.findIndex(l => l[0] === id), nx = L[n + 1], key = i => id + '_' + i, right = i => qs[i].o[S.quiz[key(i)]]?.[1];
+  box.replaceChildren(el('h2', 'Check yourself'), ...qs.map(({ q, o }, i) => {
+    const wrap = el('div', '', 'q'), opts = el('div', '', 'opts'), a = S.quiz[key(i)];
+    opts.append(...o.map(([t, ok], j) => { const b = el('button', t, a === j ? (ok ? 'ok' : 'no') : ''); b.onclick = () => { S.quiz[key(i)] = j; if (qs.every((_, m) => right(m))) S.done[id] = 1; save(); quiz(id); navs(id); box.querySelectorAll('.q')[i].querySelectorAll('button')[j].focus({ preventScroll: true }); }; return b; }));
+    wrap.append(el('h3', `${i + 1}. ${q}`), opts);
+    if (o[a]) { const p = el('p'); p.setAttribute('role', 'status'); p.append(el('b', o[a][1] ? 'Right. ' : 'Not quite. '), o[a][2] + (o[a][1] ? '' : ' Have another go.')); wrap.append(p); }
+    return wrap;
+  }));
+  const p = el('p'); if (S.done[id]) { const go = el('a', nx ? 'Next: ' + nx[1] : 'Back to all lessons', 'btn'); go.href = '#' + (nx ? nx[0] : 'home'); p.append(go); } else p.textContent = 'Get all three right to finish the lesson.'; box.append(p);
 }
 function navs(v) { $('nav').innerHTML = L.map((l, i) => `<a href="#${l[0]}" class="${S.done[l[0]] ? 'done' : ''}" ${l[0] === v ? 'aria-current="page"' : ''}>${i + 1}. ${l[1]}</a>`).join(''); const c = $('nav').querySelector('[aria-current]'); $('nav').scrollLeft = c ? c.offsetLeft - $('nav').offsetLeft - 20 : 0; }
 const ART = {
@@ -390,7 +409,7 @@ const V = { home, idea: () => { idea(); pixels(); }, learn, eye, boxes, twins, s
 let was = '';
 function show() {
   const h = location.hash.slice(1), v = V[h] ? h : 'home', moved = v !== was; was = v;
-  document.querySelectorAll('.view').forEach(m => m.hidden = m.id !== v); navs(v); if (Q[v]) quiz(v); if (noPhotos) return ({ home, idea, learn })[v]?.(), moved && scrollTo(0, 0); if (!D) return;
+  document.querySelectorAll('.view').forEach(m => m.hidden = m.id !== v); navs(v); if (LESSONS[v]) quiz(v); if (noPhotos) return ({ home, idea, learn })[v]?.(), moved && scrollTo(0, 0); if (!D) return;
   V[v](); if (moved) scrollTo(0, 0); if (cloudSeen) tourCheck(v);
 }
 function restore() { eyeShown = null; model = null; }
@@ -398,60 +417,30 @@ addEventListener('hashchange', show);
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(show.t); show.t = setTimeout(() => { if (D && !busy) ({ idea, learn, train, test })[was]?.(); else if (noPhotos) ({ idea, learn })[was]?.(); }, 150); });
 new MutationObserver(() => { if ((D || noPhotos) && !busy) ({ idea, learn })[was]?.(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-/* ---------- guided tutorial: [what to point at, heading, what to do] ---------- */
-const TOUR = {
-  home: [['.hero', 'Welcome to Smear school', 'You will clean real photos, train a model on them and test it. No coding is needed. Do the lessons in order the first time.'],
-    ['#home .glass', 'Your progress', 'A lesson counts as finished when you answer its question correctly. You can leave and come back at any time.'],
-    ['#tiles', 'Nine lessons', 'Lessons 1 to 3 explain the ideas. In 4 to 6 you prepare the photos. In 7 to 9 you train and test. Tap any tile to open it.'],
-    ['#help', 'Lost? Press this', 'The Tutorial button replays the guide for whichever page you are on.']],
-  idea: [['#c1', 'Look at the dots', 'Red circles are sickled and blue squares are not. The black line is the model’s decision: it calls everything on the red side sickled.'],
-    ['#w1', 'Move the sliders', 'Try it now. Drag “cell stretch” to the right, then adjust the other two. Watch the line move and the score change. Aim for 56 of 60.'],
-    ['.pix', 'Tap the smear', 'Tap a cell, then an empty gap. The numbers in the green panel change, because dark cells have lower values.'],
-    ['[data-q=idea]', 'Finish with the question', 'Every lesson ends like this. Get it right and a button to the next lesson appears.']],
-  learn: [['#gStep', 'Take one step', 'Press “One step” a few times. The model checks its errors and moves the line a little by itself.'],
-    ['#gLoss', 'Watch the loss', 'Press “Run 60 steps”. A falling line means the model is making fewer or smaller mistakes.'],
-    ['#glr', 'Change the step size', 'Drag it far left and run again: learning is slow. Then drag it far right: the loss jumps about.']],
-  eye: [['#eyePic', 'Study the photo', 'Look for cells that are long, thin or curved. Round cells are normal.'],
-    ['#eyeBtns', 'Give your answer', 'Choose one. If the photo is labelled sickled, boxes then appear to show you where to look.'],
-    ['#eyeScore', 'Answer at least 10', 'Lesson 8 compares this score with the model’s.']],
-  boxes: [['#boxCards', 'Hunt for black rectangles', 'Check all 12 photos, especially near the edges. Tap a photo only if it has a rectangle drawn on it. Tap again to change your mind.'],
-    ['#boxDone', 'Check your answers', 'Press this when you have looked at every photo. The marked ones are then left out of training.']],
-  twins: [['#twPair', 'Compare two photos', 'Colour and brightness may differ. Compare where the cells sit instead. Tap a photo to enlarge it.'],
-    ['#twLay', 'Fade between them', 'Drag the slider below the circle from side to side. If the cells stay in place, it is the same spot. If they jump, it is not.'],
-    ['#twS', 'Make your decision', '“Not sure” is a fine answer: the photos are then kept together, which is the safe choice. Undo takes back your last answer.'],
-    ['#twLeft', 'How many are left', 'This counts the doubtful pairs. Do them in several sittings if you like.'],
-    ['#twSum', 'Choose the rule', 'Leave “Keep them, but together” selected unless you have a reason to change it.']],
-  split: [['[data-sp="0"]', 'Start with the obvious way', 'Choose “Shuffle every photo” and read how many test photos leaked.'],
-    ['[data-sp="1"]', 'Now the honest way', 'Choose “Keep duplicates together”. The leaks should drop to zero.'],
-    ['#zones', 'See all the photos', 'Each small circle is one photo. A red ring marks a leaked test photo. Tap one to see its duplicate.']],
-  train: [['#trGo', 'Train your first model', 'Leave the settings alone and press Train. It usually takes a few seconds or less.'],
-    ['#trLoss', 'Read the two lines', 'Both should fall. If validation turns upwards while training keeps falling, the model is memorising.'],
-    ['#trAuc', 'Check the score', '50% is guessing and 100% is perfect. Use this score to compare settings.'],
-    ['#lr', 'Now experiment', 'Change one setting, train again and compare the runs in the table. The last model you train goes on to the test.']],
-  test: [['#openT', 'Open the test', 'Press the button when you are happy with your settings. If it is missing, train a model in lesson 7 first.'],
-    ['#th', 'Move the threshold', 'Drag it left: fewer sickled photos are missed, but there are more false alarms.'],
-    ['#errs', 'Study the mistakes', 'After the test is open, the wrong answers appear here. Tap one to enlarge it and ask why the model failed.'],
-    ['#cvGo', 'Check it was not luck', 'This trains 15 models and shows how much the score varies.']],
-  real: [['#rKeep', 'Your cleaned photos', 'This comes from your choices in lessons 4 and 5. It saves by itself, so you do not have to download anything.'],
-    ['#guess', 'Make a prediction', 'Write the score you expect. Then start the run with the steps above.'],
-    ['#code', 'Read the code slowly', 'Each line of code has a plain explanation beside it.']]};
-let tv = null, ti = 0;
+/* ---------- one tour of the whole site: [what to point at, heading, text] ----------
+   It opens by itself once, on the first visit to the home page. The Tutorial button replays it. Lessons never open it. */
+const TOUR = [['.hero', 'Welcome to Smear school', 'You will clean real photos, train a model on them and test it. No coding is needed. This short tour shows you how the site works.'],
+  ['#tiles', 'Nine lessons', 'Lessons 1 to 3 explain the ideas. In 4 to 6 you prepare the photos. In 7 to 9 you train and test. Tap any tile to open it, and do them in order the first time.'],
+  ['#nav', 'Move between lessons', 'This row at the top takes you to any lesson. Finished lessons turn green. Tap “Smear school” to come back here.'],
+  ['#home .glass', 'Your progress', 'A lesson counts as finished when you answer its questions correctly.'],
+  ['#pDec', 'Your image decisions', 'Your choices in lessons 4 and 5 decide which photos the real project trains on. Everything saves by itself, so you can stop and come back.'],
+  ['#help', 'See this again', 'The Tutorial button replays this tour from any page.']];
+let ti = -1; // step shown, or -1 when closed
 function spot() {
   document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot'));
-  $('tour').hidden = !tv; document.body.classList.toggle('touring', !!tv); if (!tv) return;
-  const T = TOUR[tv], [q, h, p] = T[ti], el = document.querySelector(q), t = q === '#help' ? el : el.closest('.t') || el;
-  $('tourN').textContent = `Step ${ti + 1} of ${T.length}`; $('tourH').textContent = h; $('tourP').textContent = p;
-  $('tourBack').hidden = !ti; $('tourNext').textContent = ti < T.length - 1 ? 'Next' : tv === 'home' ? 'Open lesson 1' : 'Got it'; $('tourOff').hidden = !!S.noTour;
-  t.classList.add('spot'); if (q !== '#help') { const aim = t.offsetHeight > innerHeight * .55 && t !== el && !el.closest('[hidden]') ? el : t; scrollTo({ top: aim.getBoundingClientRect().top + scrollY - 84, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' }); }
+  const on = ti >= 0; $('tour').hidden = !on; document.body.classList.toggle('touring', on); if (!on) return;
+  const [q, h, p] = TOUR[ti], el = document.querySelector(q), t = el.closest('.t') || el;
+  $('tourN').textContent = `Step ${ti + 1} of ${TOUR.length}`; $('tourH').textContent = h; $('tourP').textContent = p;
+  $('tourBack').hidden = !ti; $('tourNext').textContent = ti < TOUR.length - 1 ? 'Next' : 'Got it';
+  t.classList.add('spot'); if (!el.closest('#top')) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 84, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
 }
-function tourStart(v) { tv = v; ti = 0; spot(); }
-function tourEnd() { if (!tv) return; S.seen = { ...S.seen, [tv]: 1 }; tv = null; save(); spot(); }
-function tourCheck(v) { if (tv && (tv !== v || (S.seen[v] && !ti))) { tv = null; spot(); } if (!tv && !S.noTour && !S.seen[v]) tourStart(v); }
-$('help').onclick = () => { tourStart(was); $('tourH').focus({ preventScroll: true }); };
-$('tourNext').onclick = () => { if (ti < TOUR[tv].length - 1) { ti++; spot(); $('tourH').focus({ preventScroll: true }); } else { const go = tv === 'home'; tourEnd(); if (go) location.hash = 'idea'; } };
+function tourStart() { ti = 0; spot(); }
+function tourEnd() { if (ti < 0) return; ti = -1; S.seen = { ...S.seen, home: 1 }; save(); spot(); }
+function tourCheck(v) { if (v !== 'home') tourEnd(); else if (ti < 0 && !S.noTour && !S.seen.home) tourStart(); }
+$('help').onclick = () => { if (was !== 'home') { location.hash = 'home'; addEventListener('hashchange', () => { tourStart(); $('tourH').focus({ preventScroll: true }); }, { once: true }); } else { tourStart(); $('tourH').focus({ preventScroll: true }); } };
+$('tourNext').onclick = () => { if (ti < TOUR.length - 1) { ti++; spot(); $('tourH').focus({ preventScroll: true }); } else tourEnd(); };
 $('tourBack').onclick = () => { ti--; spot(); };
 $('tourX').onclick = tourEnd;
-$('tourOff').onclick = () => { S.noTour = true; tourEnd(); };
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('big').open) tourEnd(); });
 
 let cloudSeen = false; // wait for saved answers before deciding whether to start the tutorial

@@ -28,6 +28,9 @@ the project's training code uses.
 
 ## How it works
 
+- **Lessons.** Each one defines its new words before using them, then gives a worked example, an
+  activity and three questions that explain every answer. The text is in `site/lessons.js`. It was
+  drafted with Gemini from a written brief, then checked against the site and corrected.
 - **Duplicates.** `crescent.dedupe` matches ORB keypoints and fits a shift, turn and scale with
   RANSAC. The site uses that fit to line the two photos up, so a person can fade between them.
   Judging one pair answers any others that follow from it.
