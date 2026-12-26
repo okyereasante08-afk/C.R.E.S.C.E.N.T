@@ -364,11 +364,11 @@ function teach(id) { // the teaching tiles from lessons.js, placed before the ac
   main.querySelector('h1').after(...d.intro.map(t => el('p', t, 'lead')));
   const goal = tile('glass w5', 'Your goal'), plan = el('details'), steps = el('ol'); plan.open = innerWidth > 900; steps.append(...d.plan.map(t => el('li', t)));
   plan.append(el('summary', `Lesson plan, about ${d.min} minutes`), steps); goal.append(el('p', d.goal, 'goal'), plan);
-  const words = tile('violet w7', 'New words'), chips = el('div', '', 'chips'), deck = el('div', '', 'deck'), next = el('button', 'Next word', 'btn oil');
+  const words = tile('violet w7 words', 'New words'), chips = el('div', '', 'chips'), deck = el('div', '', 'deck'), next = el('button', 'Next word', 'btn oil');
   const pick = n => { [...chips.children].forEach((c, i) => c.setAttribute('aria-pressed', i === n)); [...deck.children].forEach((c, i) => c.classList.toggle('on', i === n)); next.disabled = n === d.words.length - 1; next.onclick = () => pick(n + 1); };
   d.words.forEach(([w, meaning, place], i) => { const c = el('button', w), k = el('div'); c.onclick = () => pick(i); k.append(el('h3', w), el('p', meaning), ...(place ? [el('p', place, 'place')] : [])); chips.append(c); deck.append(k); });
-  const row = el('p', '', 'row'); row.append(next); deck.setAttribute('aria-live', 'polite'); words.append(el('p', 'Read these first. Tap a word to see what it means.'), chips, deck, ...(d.note ? [el('p', d.note)] : []), row); pick(0);
-  const ex = tile('white w7', 'Worked example'); ex.append(...example(d.example));
+  const row = el('p', '', 'row'); row.append(next); deck.setAttribute('aria-live', 'polite'); words.append(el('p', 'Read these first. Tap a word to see what it means.'), chips, row, deck, ...(d.note ? [el('p', d.note)] : [])); pick(0);
+  const ex = tile('white w7 ex', 'Worked example'); ex.append(...example(d.example));
   const todo = tile('lilac w5 todo', 'What to do'), list = el('ol');
   d.todo.forEach(s => { const li = el('li'), more = el('details'); li.append(el('b', s.h), el('p', s.do)); if (s.steps) { const u = el('ul'); u.append(...s.steps.map(t => el('li', t))); li.append(u); } more.append(el('summary', 'What you should notice'), el('p', s.notice), el('p', s.meaning)); li.append(more); list.append(li); });
   todo.append(list);
@@ -388,7 +388,47 @@ function quiz(id) { // answers are saved as quiz["idea_0"] and so on. A lesson f
   }));
   const p = el('p'); if (S.done[id]) { const go = el('a', nx ? 'Next: ' + nx[1] : 'Back to all lessons', 'btn'); go.href = '#' + (nx ? nx[0] : 'home'); p.append(go); } else p.textContent = 'Get all three right to finish the lesson.'; box.append(p);
 }
-function navs(v) { $('nav').innerHTML = L.map((l, i) => `<a href="#${l[0]}" class="${S.done[l[0]] ? 'done' : ''}" ${l[0] === v ? 'aria-current="page"' : ''}>${i + 1}. ${l[1]}</a>`).join(''); const c = $('nav').querySelector('[aria-current]'); $('nav').scrollLeft = c ? c.offsetLeft - $('nav').offsetLeft - 20 : 0; }
+/* The lesson slider: a glass slide with one cell per page and a lens that magnifies the cell under it.
+   Drag the lens, tap a cell, or use the arrow keys. Position 0 is the home page. */
+const STOPS = [['home', 'All lessons'], ...L.map(([id, name], i) => [id, `${i + 1}. ${name}`])], calm = matchMedia('(prefers-reduced-motion:reduce)');
+let lensAt = 0, lensTo = 0, lensV = 0, lensRun = 0, drag = null;
+$('nav').innerHTML = STOPS.map(([id], i) => `<a href="#${id}" draggable="false"><span>${i || '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="currentColor"/></svg>'}</span></a>`).join('') + '<i id="lens"></i>';
+const stops = [...$('nav').querySelectorAll('a')], nearest = x => clamp(Math.round(x), 0, STOPS.length - 1);
+function lensDraw() {
+  $('lens').style.left = (lensAt + .5) / STOPS.length * 100 + '%';
+  stops.forEach((e, i) => e.firstChild.style.scale = 1 + .5 * Math.exp(-((i - lensAt) ** 2) / .35));
+}
+function lensGo(to) { // glide to a stop like a light spring
+  lensTo = to; if (calm.matches) { lensAt = to; lensV = 0; return lensDraw(); }
+  if (lensRun) return;
+  const move = () => { lensV = (lensV + (lensTo - lensAt) * .16) * .68; lensAt += lensV; if (Math.abs(lensTo - lensAt) + Math.abs(lensV) < .004) { lensAt = lensTo; lensV = lensRun = 0; } else lensRun = requestAnimationFrame(move); lensDraw(); };
+  lensRun = requestAnimationFrame(move);
+}
+function lensName(i) { // the name tag under the slider, or hidden when i is undefined
+  const t = $('navName'); t.hidden = i === undefined; if (t.hidden) return;
+  t.textContent = STOPS[i][1]; const n = $('nav').getBoundingClientRect(), x = n.left + (i + .5) / STOPS.length * n.width;
+  t.style.left = clamp(x - t.offsetWidth / 2, 8, document.documentElement.clientWidth - t.offsetWidth - 8) + 'px'; t.style.top = n.bottom + 8 + 'px';
+}
+function navs(v) {
+  stops.forEach((e, i) => { const [id, name] = STOPS[i]; e.classList.toggle('done', !!S.done[id]); e.setAttribute('aria-label', name + (S.done[id] ? ', finished' : '')); id === v ? e.setAttribute('aria-current', 'page') : e.removeAttribute('aria-current'); });
+  if (!drag) lensGo(STOPS.findIndex(q => q[0] === v));
+}
+{
+  const nav = $('nav'), at = e => { const r = nav.getBoundingClientRect(); return clamp((e.clientX - r.left) / r.width * STOPS.length - .5, 0, STOPS.length - 1); };
+  let block = false;
+  nav.onpointerdown = e => { block = false; if (e.button === 0) drag = { x: e.clientX, on: false }; };
+  nav.onpointermove = e => {
+    if (drag && !drag.on && Math.abs(e.clientX - drag.x) > 5) { drag.on = true; nav.setPointerCapture(e.pointerId); nav.classList.add('drag'); }
+    if (drag?.on) { cancelAnimationFrame(lensRun); lensRun = lensV = 0; lensAt = at(e); lensDraw(); lensName(nearest(lensAt)); }
+    else if (e.pointerType === 'mouse') lensName(nearest(at(e)));
+  };
+  const end = go => { if (!drag) return; const was = drag.on; drag = null; if (!was) return; nav.classList.remove('drag'); lensName(); block = go; const i = nearest(lensAt), now = location.hash.slice(1) || 'home'; if (go && STOPS[i][0] !== now) location.hash = STOPS[i][0]; else lensGo(Math.max(0, STOPS.findIndex(q => q[0] === now))); };
+  nav.onpointerup = () => end(true); nav.onpointercancel = () => end(false);
+  nav.onpointerleave = () => { if (!drag?.on) { drag = null; lensName(); } };
+  nav.onclick = e => { if (block) { e.preventDefault(); block = false; } else lensName(); }; // a drag has already opened its lesson
+  nav.onkeydown = e => { const m = { ArrowRight: 1, ArrowLeft: -1 }[e.key], i = stops.indexOf(document.activeElement); if (m && i >= 0) { e.preventDefault(); stops[clamp(i + m, 0, stops.length - 1)].focus(); } };
+  nav.addEventListener('focusin', e => { if (e.target.matches(':focus-visible')) lensName(stops.indexOf(e.target)); }); nav.addEventListener('focusout', () => lensName());
+}
 const ART = {
   idea: '<svg viewBox="0 0 300 104" aria-hidden="true"><g fill="#ff9db2"><circle cx="190" cy="30" r="10"/><circle cx="230" cy="62" r="10"/><circle cx="262" cy="24" r="10"/><circle cx="212" cy="92" r="10"/></g><g fill="#a9b6ff"><rect x="40" y="20" width="18" height="18"/><rect x="76" y="58" width="18" height="18"/><rect x="22" y="72" width="18" height="18"/><rect x="112" y="18" width="18" height="18"/></g><path d="M120 104 176 0" stroke="#ffd23f" stroke-width="5"/></svg>',
   learn: '<svg viewBox="0 0 300 104" aria-hidden="true"><path d="M6 4C60 130 130 118 176 74S260 20 294 12" fill="none" stroke="var(--ink)" stroke-width="5"/><g fill="var(--s1)"><circle cx="18" cy="16" r="7" opacity=".35"/><circle cx="42" cy="50" r="8" opacity=".6"/><circle cx="100" cy="84" r="12"/></g></svg>',
@@ -417,28 +457,42 @@ addEventListener('hashchange', show);
 let rw = innerWidth; addEventListener('resize', () => { if (innerWidth === rw) return; rw = innerWidth; clearTimeout(show.t); show.t = setTimeout(() => { if (D && !busy) ({ idea, learn, train, test })[was]?.(); else if (noPhotos) ({ idea, learn })[was]?.(); }, 150); });
 new MutationObserver(() => { if ((D || noPhotos) && !busy) ({ idea, learn })[was]?.(); }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 
-/* ---------- one tour of the whole site: [what to point at, heading, text] ----------
-   It opens by itself once, on the first visit to the home page. The Tutorial button replays it. Lessons never open it. */
-const TOUR = [['.hero', 'Welcome to Smear school', 'You will clean real photos, train a model on them and test it. No coding is needed. This short tour shows you how the site works.'],
-  ['#tiles', 'Nine lessons', 'Lessons 1 to 3 explain the ideas. In 4 to 6 you prepare the photos. In 7 to 9 you train and test. Tap any tile to open it, and do them in order the first time.'],
-  ['#nav', 'Move between lessons', 'This row at the top takes you to any lesson. Finished lessons turn green. Tap “Smear school” to come back here.'],
-  ['#home .glass', 'Your progress', 'A lesson counts as finished when you answer its questions correctly.'],
-  ['#pDec', 'Your image decisions', 'Your choices in lessons 4 and 5 decide which photos the real project trains on. Everything saves by itself, so you can stop and come back.'],
-  ['#help', 'See this again', 'The Tutorial button replays this tour from any page.']];
-let ti = -1; // step shown, or -1 when closed
+/* ---------- two tours: [what to point at, heading, text] ----------
+   "home" shows the site and "idea" shows, in lesson 1, how every lesson works. Each opens by itself once.
+   The other lessons never open one. The Tutorial button replays lesson 1's tour there, and the site tour elsewhere. */
+const TOUR = {
+  home: [['.hero', 'Welcome to Smear school', 'You will clean real photos, train a model on them and test it. No coding is needed. This short tour shows you how the site works.'],
+    ['#tiles', 'Nine lessons', 'Lessons 1 to 3 explain the ideas. In 4 to 6 you prepare the photos. In 7 to 9 you train and test. Tap any tile to open it, and do them in order the first time.'],
+    ['#nav', 'Slide between lessons', 'Drag the round lens along the slide and let go on a number to open that lesson. You can also just tap a number. Finished lessons turn green, and the house brings you back here.'],
+    ['#home .glass', 'Your progress', 'A lesson counts as finished when you answer its questions correctly.'],
+    ['#pDec', 'Your image decisions', 'Your choices in lessons 4 and 5 decide which photos the real project trains on. Everything saves by itself, so you can stop and come back.'],
+    ['#help', 'See this again', 'The Tutorial button replays this tour. In lesson 1 it shows you how a lesson works.']],
+  idea: [['#idea .goal', 'Start with the goal', 'All nine lessons are laid out like this one, so learn it once here. The story above and this goal tell you what the lesson is about.'],
+    ['#idea .words .row', 'Learn the new words', 'Press “Next word” to go through them one at a time, or tap any word to jump to it. Do this before anything else, because the rest of the lesson uses these words.'],
+    ['#idea .ex', 'Follow the worked example', 'This does the sum once, slowly, with real numbers. Read it line by line. You do not have to press anything here.'],
+    ['#idea .todo', 'See what to do', 'These are your steps for the activities further down. Come back here if you get lost. Tap “What you should notice” after you have tried a step.'],
+    ['#c1', 'Now the activity: read the chart', 'Each dot is a made-up blood smear. Red circles are sickled and blue squares are not. The model calls everything on the pink side sickled.'],
+    ['label[for=w1]', 'Try it: move the sliders', 'Drag “Weight for cell stretch” to the right. The score changes, and the line in the chart moves too. Then move the other two. Aim for 56 of 60. You can do it now, with this box open.'],
+    ['#pix', 'Try it: tap the photo', 'Tap a cell, then a light gap beside it. The numbers in the next panel change to show how bright that spot is.'],
+    ['#idea .quiz', 'Check yourself', 'Answer all three questions to finish the lesson. A wrong answer tells you why and lets you try again. Then a button to the next lesson appears.'],
+    ['#nav', 'Move on when you are ready', 'Drag the lens to the next number, or tap it. Every lesson follows the same order: goal, words, example, steps, activity, questions.']]};
+let tv = null, ti = 0; // which tour is open, and its step
+const tourSeen = { home: 'home', idea: 'lesson1' };
 function spot() {
   document.querySelectorAll('.spot').forEach(e => e.classList.remove('spot'));
-  const on = ti >= 0; $('tour').hidden = !on; document.body.classList.toggle('touring', on); if (!on) return;
-  const [q, h, p] = TOUR[ti], el = document.querySelector(q), t = el.closest('.t') || el;
-  $('tourN').textContent = `Step ${ti + 1} of ${TOUR.length}`; $('tourH').textContent = h; $('tourP').textContent = p;
-  $('tourBack').hidden = !ti; $('tourNext').textContent = ti < TOUR.length - 1 ? 'Next' : 'Got it';
-  t.classList.add('spot'); if (!el.closest('#top')) scrollTo({ top: t.getBoundingClientRect().top + scrollY - 84, behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  $('tour').hidden = !tv; document.body.classList.toggle('touring', !!tv); if (!tv) return;
+  const [q, h, p] = TOUR[tv][ti], at = document.querySelector(q), t = at.closest('.t') || at, n = TOUR[tv].length;
+  $('tourN').textContent = `Step ${ti + 1} of ${n}`; $('tourH').textContent = h; $('tourP').textContent = p;
+  $('tourBack').hidden = !ti; $('tourNext').textContent = ti < n - 1 ? 'Next' : 'Got it';
+  t.classList.add('spot'); if (at.closest('#top')) return;
+  const aim = t.offsetHeight > innerHeight * .55 && at !== t ? at : t; scrollTo({ top: aim.getBoundingClientRect().top + scrollY - $('top').offsetHeight - 16, behavior: calm.matches ? 'auto' : 'smooth' });
 }
-function tourStart() { ti = 0; spot(); }
-function tourEnd() { if (ti < 0) return; ti = -1; S.seen = { ...S.seen, home: 1 }; save(); spot(); }
-function tourCheck(v) { if (v !== 'home') tourEnd(); else if (ti < 0 && !S.noTour && !S.seen.home) tourStart(); }
-$('help').onclick = () => { if (was !== 'home') { location.hash = 'home'; addEventListener('hashchange', () => { tourStart(); $('tourH').focus({ preventScroll: true }); }, { once: true }); } else { tourStart(); $('tourH').focus({ preventScroll: true }); } };
-$('tourNext').onclick = () => { if (ti < TOUR.length - 1) { ti++; spot(); $('tourH').focus({ preventScroll: true }); } else tourEnd(); };
+function tourStart(v) { tv = v; ti = 0; spot(); }
+function tourEnd() { if (!tv) return; S.seen = { ...S.seen, [tourSeen[tv]]: 1 }; tv = null; save(); spot(); }
+function tourCheck(v) { if (tv && tv !== v) tourEnd(); if (!tv && TOUR[v] && !S.seen[tourSeen[v]] && !(v === 'home' && S.noTour)) tourStart(v); }
+const tourFocus = () => $('tourH').focus({ preventScroll: true });
+$('help').onclick = () => { if (TOUR[was]) { tourStart(was); tourFocus(); } else { location.hash = 'home'; addEventListener('hashchange', () => { tourStart('home'); tourFocus(); }, { once: true }); } };
+$('tourNext').onclick = () => { if (ti < TOUR[tv].length - 1) { ti++; spot(); tourFocus(); } else tourEnd(); };
 $('tourBack').onclick = () => { ti--; spot(); };
 $('tourX').onclick = tourEnd;
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('big').open) tourEnd(); });
