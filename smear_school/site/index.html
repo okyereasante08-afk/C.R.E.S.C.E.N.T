@@ -2,6 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Smear school</title>
+<meta property="og:title" content="Smear school">
+<meta property="og:description" content="Learn machine learning by doing it: clean, split, train and test an image classifier on real blood smear photos, in the browser.">
 <meta name="description" content="A hands-on course in machine learning: clean, split, train and test an image classifier on real blood smear photos, in the browser.">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Poppins:wght@500;600;700&family=Questrial&display=swap">
@@ -122,12 +124,12 @@
 <main id="real" class="view" hidden><h1>The full training run</h1>
 <div class="bento">
  <section class="t violet w5"><h2>Your cleaned list</h2><p class="big" id="rKeep"></p><p id="rSum"></p><p class="row"><button class="btn oil" id="rSave" hidden>Download CSV</button><button class="btn ghost" id="rCopy">Copy CSV</button></p><p id="rMsg" aria-live="polite"></p></section>
- <section class="t glass w7"><h2>Start the run</h2><ol><li>Finish the pairs that need your eye in lesson 5.</li><li>Copy or download your CSV and save it as <code>reviewed_images.csv</code> in the repository folder.</li><li>Run <code>python -m smear_school.apply_review reviewed_images.csv</code>, then <code>python -m crescent.train</code>.</li><li>Before it finishes, write down the score you expect. Then compare.</li></ol><label for="guess">My prediction for the full run's test AUC, in %</label><input id="guess" type="number" min="50" max="100" inputmode="numeric"></section>
+ <section class="t glass w7"><h2>Start the run</h2><p>This part is optional and needs Python. The code is in the <a href="https://github.com/okyereasante08-afk/C.R.E.S.C.E.N.T">project’s repository</a>.</p><ol><li>Finish the pairs that need your eye in lesson 5.</li><li>Copy or download your CSV and save it as <code>reviewed_images.csv</code> in the repository folder.</li><li>Run <code>python -m smear_school.apply_review reviewed_images.csv</code>, then <code>python -m crescent.train</code>.</li><li>Before it finishes, write down the score you expect. Then compare.</li></ol><label for="guess">My prediction for the full run's test AUC, in %</label><input id="guess" type="number" min="50" max="100" inputmode="numeric"></section>
  <section class="t white w12"><h2>Read the training code</h2><p>These are the lines that matter in <code>crescent/train.py</code>. You have already met every idea in them.</p><div id="code"></div></section>
  <section class="t lilac w12"><h2>Words you now know</h2><p>Every new word, lesson by lesson.</p><div id="gloss"></div></section>
  <section class="t quiz w12" data-q="real"></section></div></main>
 
-<footer><p>Photos: <a href="https://www.kaggle.com/datasets/florencetushabe/sickle-cell-disease-dataset">Sickle Cell Disease Dataset</a> by Florence Tushabe and colleagues, Uganda, under the Open Database License. Cropped and resized for this page. For learning only, not for diagnosis.</p></footer>
+<footer><p>Photos: <a href="https://www.kaggle.com/datasets/florencetushabe/sickle-cell-disease-dataset">Sickle Cell Disease Dataset</a> by Florence Tushabe, Samuel Mwesige, Vicent Kasule, David Areu, Philip Mutabazi, Emily Nsiimire, Sarah Cheptoek Musani and Emmanuel Othieno, Uganda. This site uses it under the <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>, and the photos were cropped and resized. The photo list and duplicate pairs made from it (<a href="images.json">images.json</a> and <a href="pairs.json">pairs.json</a>) are shared under the same licence.</p><p>For learning only, not for diagnosis. <a href="https://github.com/okyereasante08-afk/C.R.E.S.C.E.N.T">See the code on GitHub</a>.</p></footer>
 <dialog id="big" aria-label="Photo"><div id="bigPic" class="zoom"></div><p id="bigT"></p><button class="btn" id="bigX">Close</button></dialog>
 <section id="tour" role="dialog" aria-labelledby="tourH" hidden><p id="tourN"></p><h2 id="tourH" tabindex="-1"></h2><p id="tourP"></p>
 <div class="row"><button class="btn oil" id="tourNext"></button><button class="btn ghost" id="tourBack">Back</button><button class="btn ghost" id="tourX">Close</button></div></section>

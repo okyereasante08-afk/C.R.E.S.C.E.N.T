@@ -466,7 +466,7 @@ const TOUR = {
     ['#tiles', 'Nine lessons', 'Lessons 1 to 3 explain the ideas. In 4 to 6 you prepare the photos. In 7 to 9 you train and test. Tap any tile to open it, and do them in order the first time.'],
     ['#nav', 'Slide between lessons', 'Drag the round lens along the slide and let go on a number to open that lesson. You can also just tap a number. Finished lessons turn green, and the house brings you back here.'],
     ['#home .glass', 'Your progress', 'A lesson counts as finished when you answer its questions correctly.'],
-    ['#pDec', 'Your image decisions', 'Your choices in lessons 4 and 5 decide which photos the real project trains on. Everything saves by itself, so you can stop and come back.'],
+    ['#pDec', 'Your image decisions', 'Your choices in lessons 4 and 5 decide which photos your model trains on. Everything saves by itself in this browser, so you can stop and come back.'],
     ['#help', 'See this again', 'The Tutorial button replays this tour. In lesson 1 it shows you how a lesson works.']],
   idea: [['#idea .goal', 'Start with the goal', 'All nine lessons are laid out like this one, so learn it once here. The story above and this goal tell you what the lesson is about.'],
     ['#idea .words .row', 'Learn the new words', 'Press “Next word” to go through them one at a time, or tap any word to jump to it. Do this before anything else, because the rest of the lesson uses these words.'],

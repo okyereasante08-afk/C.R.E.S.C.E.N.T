@@ -43,7 +43,12 @@ the project's training code uses.
 
 ## Run it
 
-The dataset's photos are not in this repository. Without them, lessons 1 and 2 still work:
+**Online:** https://okyereasante08-afk.github.io/C.R.E.S.C.E.N.T/
+
+The website includes the photos. `.github/workflows/pages.yml` fetches the dataset from Kaggle,
+prepares it and publishes the result, so the photos are not stored in this repository.
+
+**On your computer:** without the photos, lessons 1 and 2 still work:
 
 ```
 python -m http.server -d smear_school/site
