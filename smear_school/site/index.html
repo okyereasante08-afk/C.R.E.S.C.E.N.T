@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="app.css">
 </head><body>
 <header id="top"><a class="brand" href="#home">Smear school</a>
-<nav class="scroll" id="nav" aria-label="Lessons"></nav><button id="help" type="button">Tutorial</button><span id="saved" role="status">Loading your work</span></header>
+<nav id="nav" aria-label="Lessons"></nav><button id="help" type="button">Tutorial</button><span id="saved" role="status">Loading your work</span></header>
+<div id="navName" aria-hidden="true" hidden></div>
 
 <aside id="nophoto" hidden><p><b>This copy has no photos.</b> Lessons 1 and 2 work as they are, except the pixel viewer. To get the rest, build the photo files with the steps in <code>smear_school/README.md</code>.</p></aside>
 <main id="home" class="view">
@@ -24,25 +25,23 @@
 </main>
 
 <main id="idea" class="view" hidden><h1>What a model is</h1>
-<p class="lead">A model is a rule that turns numbers into an answer. Machine learning means the computer finds the numbers inside that rule from examples, so nobody has to write them by hand.</p>
 <div class="bento">
- <section class="t white w7"><h2>Be the model</h2><p>Each dot is an imaginary blood smear, described by two measurements. Move the three sliders until the line separates the two kinds. Those sliders are the model's <b>weights</b>.</p>
+ <section class="t white w7"><h2>Be the model</h2><p>Each dot is an imaginary blood smear, described by two measurements. Move the three sliders until the line separates the two kinds. The first two sliders are the model's <b>weights</b> and the third is its <b>bias</b>.</p>
   <canvas class="plot" id="c1" role="img" aria-label="Made-up dots in two groups with the model's dividing line"></canvas>
   <p class="key"><span><i class="k1"></i>Sickled</span><span><i class="k0"></i>None seen</span><span>Dots are made up for practice</span></p></section>
  <section class="t lilac w5"><h2>Your weights</h2>
   <label for="w1">Weight for cell stretch <output id="w1o"></output></label><input type="range" id="w1" min="-5" max="5" step="0.1">
   <label for="w2">Weight for crowding <output id="w2o"></output></label><input type="range" id="w2" min="-5" max="5" step="0.1">
   <label for="wb">Bias, the starting lean <output id="wbo"></output></label><input type="range" id="wb" min="-5" max="5" step="0.1">
-  <p class="big" id="toyAcc"></p><p id="toyMsg"></p></section>
+  <p>Your rule right now:</p><p class="rule" id="toyRule"></p><p class="big" id="toyAcc"></p><p id="toyMsg"></p></section>
  <section class="t violet w5"><h2>A photo is already numbers</h2><p>Tap anywhere on the smear. You will see the brightness of 64 pixels there, from 0 (black) to 255 (white). That grid is all a computer ever receives.</p>
   <div class="pix"><canvas id="pix" width="480" height="480" tabindex="0" role="img" aria-label="A blood smear. Tap or use the arrow keys to read pixel values"></canvas></div></section>
  <section class="t glass w7"><h2>What the pixels say there</h2><div id="nums" class="nums"></div>
   <p>Our photos are 448 by 448 pixels with three colours each, so about 600,000 numbers go in and one comes out: how likely it is that the photo shows sickled cells.</p></section>
- <section class="t eosin w12"><h2>Three words people mix up</h2><div class="nest"><div><b>Artificial intelligence</b><span>Any program that does something we would call smart, including hand-written rules.</span><div><b>Machine learning</b><span>The part of AI where the rule is learned from examples.</span><div><b>Deep learning</b><span>Machine learning with many layers of weights stacked up. Our photo reader is one of these.</span></div></div></div></div></section>
+ <section class="t eosin w12"><h2>Three words people mix up</h2><div class="nest"><div><b>Artificial intelligence</b><span>Any program that does something we would call smart, even if a person wrote every instruction.</span><div><b>Machine learning</b><span>The part of AI where the computer finds the weights from examples.</span><div><b>Deep learning</b><span>Machine learning with many layers of weights stacked up. Our photo reader is one of these.</span></div></div></div></div></section>
  <section class="t quiz w12" data-q="idea"></section></div></main>
 
 <main id="learn" class="view" hidden><h1>How a model learns</h1>
-<p class="lead">Start with random weights. Measure how wrong they are. Nudge every weight slightly in the direction that makes it less wrong. Repeat. That loop is called gradient descent, and nearly all modern AI is trained this way.</p>
 <div class="bento">
  <section class="t white w7"><h2>Watch the line move</h2><canvas class="plot" id="c2" role="img" aria-label="The model's dividing line as it learns"></canvas>
   <p class="row"><button class="btn" id="gStep">One step</button><button class="btn" id="gRun">Run 60 steps</button><button class="btn line" id="gReset">New random start</button></p></section>
@@ -55,7 +54,6 @@
  <section class="t quiz w12" data-q="learn"></section></div></main>
 
 <main id="eye" class="view" hidden><h1>Train your own eye</h1>
-<p class="lead">Before you ask a computer to do a job, try it yourself. Healthy red cells are round. Sickled cells are stretched into crescents, bananas or thin spindles. One clear sickled cell is enough to label a photo as sickled.</p>
 <div class="bento">
  <section class="t white w7"><div class="zoom" id="eyePic"></div></section>
  <section class="t lilac w5"><h2 id="eyeN"></h2><p>Do you see any sickled cells?</p>
@@ -66,14 +64,12 @@
  <section class="t quiz w12" data-q="eye"></section></div></main>
 
 <main id="boxes" class="view" hidden><h1>Remove the boxed images</h1>
-<p class="lead">Some photos have black rectangles drawn on them, always around sickled cells. Leave those in and the model can learn “black rectangle means sickled” without ever looking at a cell. This shortcut is called <b>label leakage</b>.</p>
 <div class="bento">
  <section class="t white w12"><h2>Which of these have boxes drawn on them?</h2><p>These are real decisions. Tap a photo to mark it as boxed, and tap again to undo. A program picked out the suspicious ones and mixed them with ordinary photos, so you are checking its work too.</p>
   <div class="cards" id="boxCards"></div><p class="row"><button class="btn" id="boxDone">I have checked all 12</button></p><div id="boxRes" aria-live="polite"></div></section>
  <section class="t quiz w12" data-q="boxes"></section></div></main>
 
 <main id="twins" class="view" hidden><h1>Find the duplicates</h1>
-<p class="lead">Many photos show the same patch of the same slide, taken twice. If one copy is used for training and the other for testing, the model can pass by remembering. A program found likely pairs. You decide.</p>
 <div class="bento">
  <section class="t white w8"><h2 id="twH"></h2>
   <div class="pair" id="twPair"></div>
@@ -83,12 +79,11 @@
   <p>The program shifted the second photo to where it thinks it fits. If the cells line up as you fade, it is the same place. Beware of dust on the lens: it can match when the cells do not.</p></section>
  <section class="t glass w4"><h2>Need your eye</h2><p class="big" id="twLeft"></p><p id="twLeftT"></p><div class="bar"><i id="twBar"></i></div></section>
  <section class="t eosin w8"><h2>What happens to duplicates?</h2>
-  <div class="choice" role="radiogroup" aria-label="Duplicate rule"><button role="radio" data-pol="hold"><b>Keep them, but together</b><span>All copies stay on the same side of the split. Nothing is wasted and nothing leaks. Recommended.</span></button><button role="radio" data-pol="one"><b>Keep one from each group</b><span>Simplest to explain, but it throws away useful photos.</span></button></div>
+  <div class="choice" role="radiogroup" aria-label="How to handle duplicates"><button role="radio" data-pol="hold"><b>Keep them, but together</b><span>All copies stay on the same side of the split. Nothing is wasted and nothing leaks. Recommended.</span></button><button role="radio" data-pol="one"><b>Keep one from each group</b><span>Simple, but it throws away useful photos.</span></button></div>
   <label class="check"><input type="checkbox" id="conf"> Leave out groups filed under both labels</label><p id="twSum"></p></section>
  <section class="t quiz w12" data-q="twins"></section></div></main>
 
 <main id="split" class="view" hidden><h1>Split the photos fairly</h1>
-<p class="lead">You would not give students the exam paper to revise from. The <b>training</b> photos teach the weights, the <b>validation</b> photos help you choose settings, and the <b>test</b> photos stay sealed until the end.</p>
 <div class="bento">
  <section class="t violet w4"><h2>Deal the photos</h2><div class="choice" role="radiogroup" aria-label="Split method"><button role="radio" data-sp="0"><b>Shuffle every photo</b><span>The obvious way.</span></button><button role="radio" data-sp="1"><b>Keep duplicates together</b><span>The honest way, using your groups.</span></button></div></section>
  <section class="t glass w3"><h2>Leaked test photos</h2><p class="big" id="leakN"></p><p id="leakT"></p></section>
@@ -97,12 +92,11 @@
  <section class="t quiz w12" data-q="split"></section></div></main>
 
 <main id="train" class="view" hidden><h1>Train the real model</h1>
-<p class="lead">A network called MobileNetV2 has already learned to describe pictures from over a million everyday photos. It turns each smear into 1,280 numbers. You now train the final layer, which weighs those numbers to answer our question. Borrowing a trained network like this is <b>transfer learning</b>.</p>
 <div class="bento">
  <section class="t lilac w4"><h2>Settings</h2>
   <label for="lr">Learning rate <output id="lro"></output></label><input type="range" id="lr" min="-2" max="3" step="0.5">
   <label for="ep">Epochs, full passes over the photos <output id="epo"></output></label><input type="range" id="ep" min="5" max="100" step="5">
-  <label for="wd">Weight decay, a pull towards simpler rules <output id="wdo"></output></label><input type="range" id="wd" min="0" max="4" step="1">
+  <label for="wd">Weight decay, a pull towards small weights <output id="wdo"></output></label><input type="range" id="wd" min="0" max="4" step="1">
   <label class="check"><input type="checkbox" id="bal"> Balance the two classes</label>
   <label for="feat">What the model may look at</label><select id="feat"><option value="mn">1,280 picture features</option><option value="col">Only the photo's average colours</option></select>
   <p class="row"><button class="btn oil" id="trGo">Train</button></p></section>
@@ -113,7 +107,6 @@
  <section class="t quiz w12" data-q="train"></section></div></main>
 
 <main id="test" class="view" hidden><h1>Test it honestly</h1>
-<p class="lead">The test photos were never used to train the model or choose settings. Open them once you are happy with your settings. Going back to tune after looking slowly turns the test into more training.</p>
 <div class="bento">
  <section class="t violet w4" id="openT"><h2>The sealed test</h2><p id="tCfg"></p><p class="row"><button class="btn oil" id="tOpen">Open the test photos</button></p><p id="tPeek"></p></section>
  <section class="t white w8"><h2>Four kinds of answer</h2><div class="cm" id="cm"></div>
@@ -127,17 +120,17 @@
  <section class="t quiz w12" data-q="test"></section></div></main>
 
 <main id="real" class="view" hidden><h1>The full training run</h1>
-<p class="lead">Here you trained only the last layer. The project's own code goes further: it adjusts all of MobileNetV2's roughly 2.2 million weights, which is called <b>fine-tuning</b>. That needs PyTorch and takes too long for a phone, so it runs outside the browser.</p>
 <div class="bento">
  <section class="t violet w5"><h2>Your cleaned list</h2><p class="big" id="rKeep"></p><p id="rSum"></p><p class="row"><button class="btn oil" id="rSave" hidden>Download CSV</button><button class="btn ghost" id="rCopy">Copy CSV</button></p><p id="rMsg" aria-live="polite"></p></section>
  <section class="t glass w7"><h2>Start the run</h2><ol><li>Finish the pairs that need your eye in lesson 5.</li><li>Copy or download your CSV and save it as <code>reviewed_images.csv</code> in the repository folder.</li><li>Run <code>python -m smear_school.apply_review reviewed_images.csv</code>, then <code>python -m crescent.train</code>.</li><li>Before it finishes, write down the score you expect. Then compare.</li></ol><label for="guess">My prediction for the full run's test AUC, in %</label><input id="guess" type="number" min="50" max="100" inputmode="numeric"></section>
  <section class="t white w12"><h2>Read the training code</h2><p>These are the lines that matter in <code>crescent/train.py</code>. You have already met every idea in them.</p><div id="code"></div></section>
- <section class="t lilac w12"><h2>Words you now know</h2><dl id="gloss"></dl></section>
+ <section class="t lilac w12"><h2>Words you now know</h2><p>Every new word, lesson by lesson.</p><div id="gloss"></div></section>
  <section class="t quiz w12" data-q="real"></section></div></main>
 
 <footer><p>Photos: <a href="https://www.kaggle.com/datasets/florencetushabe/sickle-cell-disease-dataset">Sickle Cell Disease Dataset</a> by Florence Tushabe and colleagues, Uganda, under the Open Database License. Cropped and resized for this page. For learning only, not for diagnosis.</p></footer>
 <dialog id="big" aria-label="Photo"><div id="bigPic" class="zoom"></div><p id="bigT"></p><button class="btn" id="bigX">Close</button></dialog>
 <section id="tour" role="dialog" aria-labelledby="tourH" hidden><p id="tourN"></p><h2 id="tourH" tabindex="-1"></h2><p id="tourP"></p>
-<div class="row"><button class="btn oil" id="tourNext"></button><button class="btn ghost" id="tourBack">Back</button><button class="btn ghost" id="tourX">Close</button></div><button id="tourOff">Stop showing tutorials by themselves</button></section>
+<div class="row"><button class="btn oil" id="tourNext"></button><button class="btn ghost" id="tourBack">Back</button><button class="btn ghost" id="tourX">Close</button></div></section>
+<script src="lessons.js"></script>
 <script src="app.js"></script>
 </body></html>
