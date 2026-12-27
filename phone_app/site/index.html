@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#21143d">
+<title>Smear check</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="home" class="screen">
+  <h1>Smear check</h1>
+  <p id="problem" role="alert" class="tile eosin" hidden></p>
+  <div class="bento">
+    <button id="openCamera" class="tile eye">
+      <span class="rim" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="big">Take a photo</span>
+    </button>
+    <label class="tile oil"><span class="big">Choose a photo</span><input id="choose" type="file" accept="image/*"></label>
+    <section class="tile glass"><h2>Offline</h2><p id="offline" role="status">Saving the app to this phone.</p></section>
+    <section class="tile eosin wide"><h2>No sickle cell results yet</h2>
+      <p>The model, the part that learns to spot sickled cells from example photos, has not been trained. For now the app only checks whether a photo is good enough to use.</p></section>
+    <section class="tile violet wide"><h2>For triage, not diagnosis</h2>
+      <p>This is a research prototype. Once it has a model, it will only suggest which samples a laboratory should test first. Photos stay on this phone and are not saved by the app.</p></section>
+  </div>
+</main>
+
+<main id="camera" class="screen dark" hidden>
+  <div class="bar"><button class="back">Back</button><h1>Line up the view</h1></div>
+  <div id="eyepiece">
+    <video id="video" playsinline muted></video>
+    <svg viewBox="0 0 200 200" aria-hidden="true">
+      <circle class="track" cx="100" cy="100" r="95" pathLength="100"/>
+      <circle id="focusArc" cx="100" cy="100" r="95" pathLength="100"/>
+      <path class="mark" d="M100 1v12"/>
+    </svg>
+  </div>
+  <p id="hint" role="status">Starting the camera.</p>
+  <p class="small">The ring fills as the picture gets sharper. Aim to pass the mark at the top.</p>
+  <button id="shutter" class="primary" disabled>Take photo</button>
+</main>
+
+<main id="report" class="screen" hidden>
+  <div class="bar"><button class="back">Back</button><h1 id="verdict" tabindex="-1"></h1></div>
+  <div class="bento">
+    <figure class="tile photo"><canvas id="shot" role="img" aria-label="Your photo"></canvas></figure>
+    <section id="result" class="tile wide"><h2 id="resultTitle"></h2><p id="resultText"></p></section>
+    <ul id="checks"></ul>
+    <p class="wide note">These checks judge photo quality only. They cannot tell whether the photo shows blood. This tool is for triage, not diagnosis.</p>
+    <button id="again" class="primary wide">Take another photo</button>
+  </div>
+</main>
+<div id="busy" role="status" hidden>Checking the photo</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
